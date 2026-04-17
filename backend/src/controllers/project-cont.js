@@ -9,7 +9,11 @@ exports.createProject = async (req, res) => {
       return res.status(400).json({ message: "Project name required" })
     }
 
-    const project = await Project.create({ name, description })
+    const project = await Project.create({
+      name,
+      description,
+      user_id: req.user.id
+    })
 
     res.status(201).json(project)
   } catch (e) {
@@ -23,9 +27,13 @@ exports.getProjects = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10
     const skip = (page - 1) * limit
 
-    const total = await Project.countDocuments()
+    const total = await Project.countDocuments({
+      user_id: req.user.id
+    })
 
-    const projects = await Project.find()
+    const projects = await Project.find({
+      user_id: req.user.id
+    })
       .skip(skip)
       .limit(limit)
       .sort({ createdAt: -1 })
@@ -48,7 +56,6 @@ exports.getProjects = async (req, res) => {
     res.json({
       total,
       page,
-      createdAt: new Date(),
       totalPages: Math.ceil(total / limit),
       results: result
     })
@@ -59,7 +66,10 @@ exports.getProjects = async (req, res) => {
 
 exports.getProject = async (req, res) => {
   try {
-    const project = await Project.findById(req.params.id)
+    const project = await Project.findOne({
+      _id: req.params.id,
+      user_id: req.user.id
+    })
 
     if (!project) {
       return res.status(404).json({ message: "Project not found" })
@@ -79,11 +89,15 @@ exports.updateProject = async (req, res) => {
       return res.status(400).json({ message: "Name required" })
     }
 
-    const project = await Project.findByIdAndUpdate(
-      req.params.id,
+    const project = await Project.findOneAndUpdate(
+      { _id: req.params.id, user_id: req.user.id },
       { name, description },
       { new: true }
     )
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" })
+    }
 
     res.json(project)
   } catch (e) {
@@ -93,7 +107,15 @@ exports.updateProject = async (req, res) => {
 
 exports.deleteProject = async (req, res) => {
   try {
-    await Project.findByIdAndDelete(req.params.id)
+    const project = await Project.findOneAndDelete({
+      _id: req.params.id,
+      user_id: req.user.id
+    })
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" })
+    }
+
     res.json({ message: "Project deleted" })
   } catch (e) {
     res.status(500).json({ message: e.message })

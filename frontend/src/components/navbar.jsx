@@ -15,74 +15,69 @@ export default function Navbar() {
   const token = localStorage.getItem("token")
   const user = JSON.parse(localStorage.getItem("user") || "{}")
 
-  const getInitial = () => {
-    if (user?.name) return user.name.charAt(0).toUpperCase()
-    if (user?.email) return user.email.charAt(0).toUpperCase()
-    return "U"
+const getInitial = () => {
+  const name = user?.name?.trim()
+  const email = user?.email?.trim()
+
+  if (name && name.length > 0) {
+    return name[0].toUpperCase()
+  }
+
+  if (email && email.length > 0) {
+    return email[0].toUpperCase()
+  }
+
+  return "U"
+}
+
+  const handleLogout = () => {
+    localStorage.clear()
+    nav("/")
   }
 
   return (
     <AppBar
       position="static"
       sx={{
-        background: "linear-gradient(90deg, #1e293b, #0f172a)",
-        boxShadow: "0 5px 15px rgba(0,0,0,0.4)"
+        background: "linear-gradient(90deg, #1e293b, #0f172a)"
       }}
     >
       <Toolbar>
 
         <Typography
           sx={{ flexGrow: 1, cursor: "pointer", fontWeight: "bold" }}
-          onClick={() => nav("/")}
+          onClick={() => nav(token ? "/dashboard" : "/")}
         >
           PMS Dashboard
         </Typography>
 
+        {/* ✅ SHOW ONLY IF LOGGED IN */}
         {token && (
           <Box sx={{ display: "flex", gap: 2 }}>
             <Button
-              color={location.pathname === "/" ? "secondary" : "inherit"}
-              onClick={() => nav("/")}
+              color={location.pathname === "/dashboard" ? "secondary" : "inherit"}
+              onClick={() => nav("/dashboard")}
             >
               Projects
-            </Button>
-
-            <Button
-              color={location.pathname.includes("/project") ? "secondary" : "inherit"}
-              onClick={() => nav("/")}
-            >
-              Tasks
             </Button>
           </Box>
         )}
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 2, ml: 2 }}>
+        {/* RIGHT SIDE */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           {token ? (
             <>
-              <Avatar
-                sx={{
-                  bgcolor: "#6366f1",
-                  fontWeight: "bold",
-                  cursor: "pointer"
-                }}
-              >
+              <Avatar sx={{ bgcolor: "#6366f1" }}>
                 {getInitial()}
               </Avatar>
 
-              <Button
-                color="error"
-                onClick={() => {
-                  localStorage.removeItem("token")
-                  localStorage.removeItem("user")
-                  nav("/login")
-                }}
-              >
+              <Button color="error" onClick={handleLogout}>
                 Logout
               </Button>
             </>
           ) : (
             <>
-              <Button onClick={() => nav("/login")}>Login</Button>
+              <Button onClick={() => nav("/")}>Login</Button>
               <Button onClick={() => nav("/register")}>Register</Button>
             </>
           )}

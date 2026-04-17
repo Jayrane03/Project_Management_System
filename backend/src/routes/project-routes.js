@@ -1,10 +1,10 @@
 const router = require("express").Router()
 const c = require("../controllers/project-cont")
-
-router.post("/projects", c.createProject)
-router.get("/projects", c.getProjects)
-router.get("/projects/:id", c.getProject)
-router.put("/projects/:id", c.updateProject)
-router.delete("/projects/:id", c.deleteProject)
+const authMiddleware = require("../middleware/auth")
+router.post("/projects", authMiddleware ,c.createProject)
+router.get("/projects", authMiddleware, c.getProjects)
+router.get("/projects/:id", authMiddleware,c.getProject)
+router.put("/projects/:id", authMiddleware,c.updateProject)
+router.delete("/projects/:id", authMiddleware,c.deleteProject)
 
 module.exports = router

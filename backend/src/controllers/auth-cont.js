@@ -1,4 +1,5 @@
 const User = require("../models/User")
+const jwt = require("jsonwebtoken")
 
 exports.register = async (req, res) => {
   try {
@@ -31,7 +32,13 @@ exports.login = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" })
     }
 
-    res.json({ token: "demo-token", user })
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    )
+
+    res.json({ token, user })
   } catch (e) {
     res.status(500).json({ message: e.message })
   }
